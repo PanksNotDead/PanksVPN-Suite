@@ -42,6 +42,8 @@ server
 *.jks
 *.key
 *.pem
+# Панель 3x-ui встраивает публичный ключ доверия PIA (не секрет).
+!panel/internal/pia/trust/*.pem
 *.p12
 *.pfx
 *.mobileprovision
