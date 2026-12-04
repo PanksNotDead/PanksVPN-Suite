@@ -201,7 +201,7 @@ fun ServersTab(modifier: Modifier = Modifier) {
                             status = "Ссылка подписки ${user.email} скопирована"
                         },
                         onToggle = {
-                            run(if (user.enable) "Приостанавливаю ${user.email}" else "Возобновляю ${user.email}") {
+                            perform(if (user.enable) "Приостанавливаю ${user.email}" else "Возобновляю ${user.email}") {
                                 PanksFleet.setEnabled(servers, user, !user.enable)
                             }
                         },
