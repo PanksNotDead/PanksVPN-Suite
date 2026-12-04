@@ -36,7 +36,7 @@ var (
 )
 
 func jbytes(env *C.JNIEnv, a C.jbyteArray) []byte {
-	if a == nil {
+	if a == 0 {
 		return nil
 	}
 	n := C.panks_array_len(env, a)
