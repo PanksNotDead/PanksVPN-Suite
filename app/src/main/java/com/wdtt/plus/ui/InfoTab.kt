@@ -169,10 +169,10 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-private const val ReleasesUrl = "https://github.com/PanksNotDead/PanksVPN/releases"
-private const val IssuesUrl = "https://github.com/PanksNotDead/PanksVPN/issues/new/choose"
+private const val ReleasesUrl = "https://github.com/PanksNotDead/PanksVPN-Suite/releases"
+private const val IssuesUrl = "https://github.com/PanksNotDead/PanksVPN-Suite/issues/new/choose"
 private const val DeveloperProfileUrl = "https://github.com/PanksNotDead"
-private const val RepositoryUrl = "https://github.com/PanksNotDead/PanksVPN"
+private const val RepositoryUrl = "https://github.com/PanksNotDead/PanksVPN-Suite"
 // PanksVPN основан на WDTT Plus (GPL-3.0): ссылка на исходный проект обязательна.
 private const val OriginalProjectUrl = "https://github.com/Ivan4537/WDTT-Plus"
 private const val ChangelogUrl = "$RepositoryUrl/blob/main/CHANGELOG.md"

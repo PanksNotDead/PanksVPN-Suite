@@ -3416,7 +3416,7 @@ func fetchOfficialUpdateMetadata(ctx context.Context, client *http.Client) (rela
 	if releaseMetadata == nil || updateVersionNumber(releaseMetadata.VersionTag) < updateVersionNumber(latestTag) {
 		return relayedUpdateMetadata{
 			VersionTag: latestTag,
-			ReleaseURL: "https://github.com/PanksNotDead/PanksVPN/tree/" + latestTag,
+			ReleaseURL: "https://github.com/PanksNotDead/PanksVPN-Suite/tree/" + latestTag,
 			Source:     "tag",
 		}, nil
 	}
@@ -3428,7 +3428,7 @@ func fetchLatestStableGitHubRelease(ctx context.Context, client *http.Client) (g
 	if err := fetchGitHubUpdateJSON(
 		ctx,
 		client,
-		"https://api.github.com/repos/PanksNotDead/PanksVPN/releases?per_page=30",
+		"https://api.github.com/repos/PanksNotDead/PanksVPN-Suite/releases?per_page=30",
 		&releases,
 	); err != nil {
 		return githubUpdateRelease{}, err
@@ -3454,7 +3454,7 @@ func fetchLatestGitHubTag(ctx context.Context, client *http.Client) (string, err
 	if err := fetchGitHubUpdateJSON(
 		ctx,
 		client,
-		"https://api.github.com/repos/PanksNotDead/PanksVPN/tags?per_page=100",
+		"https://api.github.com/repos/PanksNotDead/PanksVPN-Suite/tags?per_page=100",
 		&tags,
 	); err != nil {
 		return "", err
@@ -3529,7 +3529,7 @@ func isOfficialUpdateAssetURL(rawURL string) bool {
 	parsed, err := url.Parse(rawURL)
 	return err == nil && parsed.Scheme == "https" && parsed.Hostname() == "github.com" && parsed.User == nil &&
 		(parsed.Port() == "" || parsed.Port() == "443") && parsed.RawQuery == "" && parsed.Fragment == "" &&
-		strings.HasPrefix(parsed.EscapedPath(), "/PanksNotDead/PanksVPN/releases/download/")
+		strings.HasPrefix(parsed.EscapedPath(), "/PanksNotDead/PanksVPN-Suite/releases/download/")
 }
 
 func updateVersionNumber(value string) int {
