@@ -24,6 +24,8 @@ class WdttApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         if (LocalBuildExtensions.initializeAuxiliaryProcess(this)) return
+        // PanksVPN: процесс :vless (Xray) не трогает WireGuard, виджеты и фоновые задачи.
+        if (Application.getProcessName().endsWith(":vless")) return
         DeployManager.init(this)
         // PanksVPN: перепланировать напоминание о продлении (например, после перезагрузки).
         runCatching { RenewalNotifier.check(this) }

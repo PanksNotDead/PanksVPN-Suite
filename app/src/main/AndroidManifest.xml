@@ -153,6 +153,20 @@
                 android:value="false" />
         </service>
 
+        <!-- PanksVPN: VLESS (Xray-core) в отдельном процессе. -->
+        <service
+            android:name=".panks.vless.PanksXrayVpnService"
+            android:exported="false"
+            android:process=":vless"
+            android:foregroundServiceType="specialUse"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="vless_vpn_tunnel" />
+        </service>
         <service
             android:name=".QuickToggleTileService"
             android:exported="true"

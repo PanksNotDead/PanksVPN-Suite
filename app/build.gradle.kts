@@ -334,6 +334,59 @@ tasks.register<Exec>("buildNativeClient") {
     )
 }
 
+// PanksVPN: Xray-core (VLESS) как JNI-библиотека libxray.so.
+val xrayAndroidDir = rootProject.layout.projectDirectory.dir("xray_android")
+tasks.register<Exec>("buildXrayLib") {
+    group = "build"
+    description = "Builds Android libxray.so (Xray-core via JNI) from xray_android sources."
+
+    inputs.files(fileTree(xrayAndroidDir.asFile) { include("**/*.go", "go.mod", "go.sum", "XRAY_VERSION") })
+    outputs.files(
+        listOf("arm64-v8a", "armeabi-v7a", "x86_64").map { abi ->
+            jniLibsDir.file("$abi/libxray.so")
+        }
+    )
+
+    commandLine(
+        "bash",
+        "-lc",
+        """
+            set -euo pipefail
+            sdk_dir="${'$'}1"
+            go_dir="${'$'}2"
+            jni_dir="${'$'}3"
+            ndk_bin="$(ls -d "${'$'}sdk_dir"/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin 2>/dev/null | sort -V | tail -n 1)"
+            if [ -z "${'$'}ndk_bin" ]; then
+                echo "Android NDK not found under ${'$'}sdk_dir/ndk." >&2
+                exit 1
+            fi
+            cd "${'$'}go_dir"
+            # Xray-core требует Go 1.27: разрешаем Go скачать нужную версию.
+            export GOTOOLCHAIN=auto
+            if ! grep -q 'github.com/xtls/xray-core' go.mod || [ ! -f go.sum ]; then
+                go get "github.com/xtls/xray-core@$(tr -d '[:space:]' < XRAY_VERSION)"
+                go mod tidy
+            fi
+            build_one() {
+                abi="${'$'}1"; goarch="${'$'}2"; cc="${'$'}3"; goarm="${'$'}4"
+                mkdir -p "${'$'}jni_dir/${'$'}abi"
+                env GOOS=android GOARCH="${'$'}goarch" GOARM="${'$'}goarm" CGO_ENABLED=1 CC="${'$'}ndk_bin/${'$'}cc" \
+                    go build -buildvcs=false -trimpath -buildmode=c-shared \
+                    -ldflags="-s -w -buildid= -checklinkname=0 -extldflags=-Wl,-z,max-page-size=16384,-soname,libxray.so" \
+                    -o "${'$'}jni_dir/${'$'}abi/libxray.so" .
+                rm -f "${'$'}jni_dir/${'$'}abi/libxray.h"
+            }
+            build_one arm64-v8a arm64 aarch64-linux-android29-clang ""
+            build_one armeabi-v7a arm armv7a-linux-androideabi29-clang 7
+            build_one x86_64 amd64 x86_64-linux-android29-clang ""
+        """.trimIndent(),
+        "bash",
+        androidSdkDir.orEmpty(),
+        xrayAndroidDir.asFile.absolutePath,
+        jniLibsDir.asFile.absolutePath
+    )
+}
+
 val verify16KbNativeLibraries = tasks.register<Exec>("verify16KbNativeLibraries") {
     group = "verification"
     description = "Verifies 16 KiB LOAD alignment for every 64-bit Android native library."
@@ -394,7 +447,7 @@ tasks.matching {
     it.name.startsWith("merge") &&
         (it.name.endsWith("NativeLibs") || it.name.endsWith("JniLibFolders"))
 }.configureEach {
-    dependsOn("buildNativeClient")
+    dependsOn("buildNativeClient", "buildXrayLib")
 }
 
 val verifyVersionSynchronization = tasks.register<Exec>("verifyVersionSynchronization") {
@@ -441,7 +494,7 @@ tasks.matching {
 // Native artifacts remain ordered only, so ordinary source-only lint does not
 // build them. The standalone installer is intentionally never an Android asset.
 tasks.matching { it.name.contains("Lint", ignoreCase = true) }.configureEach {
-    mustRunAfter("buildServerAsset", "buildNativeClient")
+    mustRunAfter("buildServerAsset", "buildNativeClient", "buildXrayLib")
 }
 
 val nameReleaseApks = tasks.register<Exec>("nameReleaseApks") {

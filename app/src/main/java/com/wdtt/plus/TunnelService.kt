@@ -626,6 +626,8 @@ class TunnelService : Service() {
             }
             "START" -> {
                 val requestedMode = normalizeTunnelMode(intent.getStringExtra("tunnel_mode"))
+                // PanksVPN: одновременно работает один режим — VLESS выключаем.
+                runCatching { com.wdtt.plus.panks.vless.PanksXrayVpnService.stop(this) }
                 // Это явный пользовательский старт. В SOCKS5 флаг тоже очищаем:
                 // режим не создаёт VpnService и не может отнять слот у другого приложения.
                 TunnelManager.allowVpnSlotAcquisition()
