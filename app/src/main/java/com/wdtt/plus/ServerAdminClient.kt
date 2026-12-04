@@ -1147,7 +1147,7 @@ internal fun buildSshExecStdinPlan(
     else -> null
 }
 
-private class AdminSshClient(private val session: Session, private val sudoPassword: String) {
+internal class AdminSshClient(private val session: Session, private val sudoPassword: String) {
     companion object {
         private const val MAX_COMMAND_OUTPUT_CHARS = 16_000_000
     }

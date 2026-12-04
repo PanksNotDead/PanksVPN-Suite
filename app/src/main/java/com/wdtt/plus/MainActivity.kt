@@ -48,12 +48,14 @@ import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Terminal
@@ -1478,6 +1480,7 @@ private val navItems = listOf(
     NavItem(1, "Деплой", Icons.Filled.Cloud, Icons.Outlined.Cloud),
     NavItem(2, "Исключ.", Icons.Filled.FilterList, Icons.Outlined.FilterList),
     NavItem(3, "Логи", Icons.Filled.Terminal, Icons.Outlined.Terminal),
+    NavItem(5, "Серверы", Icons.Filled.Dns, Icons.Outlined.Dns),
     NavItem(4, "Инфо", Icons.Filled.Info, Icons.Outlined.Info),
 )
 
@@ -1755,6 +1758,8 @@ private fun MainScreen(
         remoteManagedProfile,
     ) {
         navItems.filter { item ->
+            // PanksVPN: «Серверы» (3x-ui) — только в админском приложении.
+            if (item.id == 5) return@filter BuildConfig.ADMIN_APP
             // PanksVPN: в админском приложении Деплой виден всегда (кроме чужих
             // управляемых профилей), в клиентском — никогда.
             isMainTabVisible(
@@ -2103,6 +2108,7 @@ private fun MainScreen(
                                 firstVisibleItemIndex = logsFirstVisibleItemIndex,
                                 firstVisibleItemScrollOffset = logsFirstVisibleItemScrollOffset
                             )
+                            5 -> com.wdtt.plus.panks.ServersTab()
                             4 -> InfoTab(
                                 actionsExpandedState = actionsExpanded,
                                 projectExpandedState = projectExpanded,

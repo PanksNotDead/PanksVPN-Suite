@@ -115,3 +115,33 @@ func panksPeerEntries(subId string, recs []model.ClientRecord) []externalLinkEnt
 	}
 	return out
 }
+
+// PanksPeerURLs возвращает текущий список соседей (для API админки).
+func PanksPeerURLs() []string {
+	urls := loadPanksPeerURLs()
+	out := make([]string, len(urls))
+	copy(out, urls)
+	return out
+}
+
+// SavePanksPeerURLs перезаписывает список соседей. Адреса проверяются так же,
+// как при чтении файла: принимаются только https без query и fragment.
+func SavePanksPeerURLs(urls []string) ([]string, error) {
+	clean := parsePanksPeerURLs(strings.NewReader(strings.Join(urls, "\n")))
+	var b strings.Builder
+	b.WriteString("# PanksVPN: подписки соседних серверов (меняется из админки)\n")
+	for _, u := range clean {
+		b.WriteString(u)
+		b.WriteByte('\n')
+	}
+	path := panksPeersPath()
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, []byte(b.String()), 0o644); err != nil {
+		return nil, err
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		_ = os.Remove(tmp)
+		return nil, err
+	}
+	return clean, nil
+}

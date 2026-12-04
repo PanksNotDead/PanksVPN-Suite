@@ -24,3 +24,23 @@ func TestPanksPeerEntriesInactiveClient(t *testing.T) {
 		t.Fatalf("no peers file must give no entries, got %v", entries)
 	}
 }
+
+func TestPanksSavePeerURLsRoundTrip(t *testing.T) {
+	t.Setenv("XUI_DB_FOLDER", t.TempDir())
+	saved, err := SavePanksPeerURLs([]string{
+		"https://a.example.com:2096/sub",
+		"http://insecure.example.com/sub/",
+		"https://a.example.com:2096/sub/",
+		"https://b.example.com:2096/sub/?x=1",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(saved) != 1 || saved[0] != "https://a.example.com:2096/sub/" {
+		t.Fatalf("saved = %v", saved)
+	}
+	got := PanksPeerURLs()
+	if len(got) != 1 || got[0] != saved[0] {
+		t.Fatalf("read back = %v", got)
+	}
+}
